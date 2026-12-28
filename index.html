@@ -66,15 +66,14 @@
     <!-- Live Status Bar -->
     <div class="gold-card rounded-2xl px-5 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <span id="liveDot" class="w-2.5 h-2.5 rounded-full bg-green-400 pulse-dot"></span>
-        <span id="liveText" class="text-sm font-semibold text-white">LIVE • အတန်းဖွင့်ထားသည်</span>
+        <span id="liveDot" class="w-2.5 h-2.5 rounded-full bg-gray-500"></span>
+        <span id="liveText" class="text-sm font-semibold text-gray-300">OFFLINE • အတန်းမစရသေးပါ</span>
       </div>
       <div id="liveClock" class="text-sm sm:text-base font-bold font-mono text-amber-300">--:--:--</div>
     </div>
 
     <!-- TAB 1: OVERVIEW (HOME) -->
     <section id="view-overview" class="space-y-4">
-      <!-- Time Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="gold-card rounded-2xl p-5">
           <div class="text-xs text-gray-400 mb-1">အတန်းစချိန် (Start Time)</div>
@@ -88,7 +87,6 @@
         </div>
       </div>
 
-      <!-- Unpaid Students Notice -->
       <div class="gold-card rounded-2xl p-5">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-base font-bold text-red-400">သင်တန်းကြေး မပေးသေးသူများ (Unpaid)</h2>
@@ -97,7 +95,6 @@
         <div id="homeUnpaidList" class="space-y-2 text-sm text-gray-300"></div>
       </div>
 
-      <!-- Contact Buttons (09787286461 Only) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <a href="https://t.me/+959787286461" target="_blank" rel="noopener"
            class="flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-white bg-sky-500 hover:bg-sky-400 transition">
@@ -112,7 +109,12 @@
 
     <!-- TAB 2: CLASSROOM -->
     <section id="view-classroom" class="hidden space-y-4">
-      <div class="gold-card rounded-2xl p-5 space-y-4">
+      <div id="classClosedNotice" class="gold-card rounded-2xl p-6 text-center space-y-3">
+        <p class="text-base font-bold text-amber-400">အတန်းမစရသေးပါ (Class Not Started)</p>
+        <p class="text-xs text-gray-400">စီမံခန့်ခွဲမှုထဲမှ အတန်းစမည် ခလုတ်ကို နှိပ်ပြီးမှ အတန်းစတင်နိုင်ပါမည်။</p>
+      </div>
+
+      <div id="classOpenPanel" class="hidden gold-card rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-bold text-amber-400">စာသင်ခန်း / Classroom</h2>
@@ -163,7 +165,6 @@
           <div class="text-xl font-bold font-mono text-amber-300 mt-1">09787286461</div>
         </div>
 
-        <!-- In-App Slip Upload -->
         <form onsubmit="submitSlip(event)" class="rounded-xl bg-gray-900/80 border border-gray-800 p-4 space-y-3">
           <div class="text-sm font-semibold text-amber-300">ပြေစာတင်ရန် / Upload Slip</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -176,7 +177,6 @@
           <div id="slipStatus" class="text-sm font-semibold hidden"></div>
         </form>
 
-        <!-- Phone Check -->
         <div class="rounded-xl bg-gray-900/70 border border-gray-800 p-4 space-y-3">
           <label class="block text-xs text-gray-400">ဖုန်းနံပါတ် စစ်ဆေးရန်</label>
           <div class="flex gap-2">
@@ -213,10 +213,19 @@
       </div>
 
       <div id="manageContent" class="hidden space-y-4">
-        <div class="flex justify-end">
-          <button onclick="lockManage()" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300">
-            ပြန်ပိတ်မည် (Lock)
-          </button>
+        <div class="flex flex-wrap items-center justify-between gap-2 gold-card rounded-2xl px-5 py-3.5">
+          <div class="text-sm font-semibold text-amber-300">အတန်း ထိန်းချုပ်မှု</div>
+          <div class="flex items-center gap-2">
+            <button id="btnStartClass" onclick="setClassStarted(true)" class="px-4 py-2 rounded-xl text-xs font-bold bg-green-600 hover:bg-green-500 text-white">
+              အတန်းစမည် (Start Class)
+            </button>
+            <button id="btnEndClass" onclick="setClassStarted(false)" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white">
+              အတန်းပိတ်မည် (End Class)
+            </button>
+            <button onclick="lockManage()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300">
+              Lock
+            </button>
+          </div>
         </div>
 
         <div class="gold-card rounded-2xl p-5 space-y-4">
@@ -267,6 +276,7 @@
     const CHAT_ID = '1732340182';
 
     let isManageUnlocked = false;
+    let classStarted = JSON.parse(localStorage.getItem('classroom_started') || 'false');
     let students = JSON.parse(localStorage.getItem('classroom_students') || '[]');
     let schedule = JSON.parse(localStorage.getItem('classroom_schedule') || '{"start":"","end":""}');
 
@@ -290,6 +300,31 @@
       } else {
         alert('Browser Menu မှ "Add to Home Screen" ကို နှိပ်၍ ထည့်နိုင်ပါသည်။');
       }
+    }
+
+    function renderClassState() {
+      const dot = document.getElementById('liveDot');
+      const txt = document.getElementById('liveText');
+      if (classStarted) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-green-400 pulse-dot';
+        txt.className = 'text-sm font-semibold text-white';
+        txt.textContent = 'LIVE • အတန်းဖွင့်ထားသည်';
+        document.getElementById('classClosedNotice').classList.add('hidden');
+        document.getElementById('classOpenPanel').classList.remove('hidden');
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-gray-500';
+        txt.className = 'text-sm font-semibold text-gray-300';
+        txt.textContent = 'OFFLINE • အတန်းမစရသေးပါ';
+        document.getElementById('classClosedNotice').classList.remove('hidden');
+        document.getElementById('classOpenPanel').classList.add('hidden');
+      }
+    }
+
+    function setClassStarted(val) {
+      if (!isManageUnlocked) return;
+      classStarted = val;
+      localStorage.setItem('classroom_started', JSON.stringify(classStarted));
+      renderClassState();
     }
 
     function switchTab(tab) {
@@ -497,25 +532,24 @@
       }
     }
 
-    async function ensureStream(video = false, audio = false) {
-      if (!localStream) {
-        localStream = await navigator.mediaDevices.getUserMedia({ video, audio });
-        const vidEl = document.getElementById('localVideo');
-        vidEl.srcObject = localStream;
-      }
-      return localStream;
+    function mediaErrorText(err) {
+      if (!err) return 'မရရှိပါ';
+      if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') return 'စက်ထဲတွင် Mic / Camera ကိရိယာ မတွေ့ပါ';
+      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') return 'Browser တွင် Permission ပိတ်ထားပါသည်';
+      return err.message || 'မရရှိပါ';
     }
 
     async function toggleMic() {
       try {
         if (!localStream) {
-          await ensureStream(false, true);
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          document.getElementById('localVideo').srcObject = localStream;
           micEnabled = true;
         } else {
-          const audioTracks = localStream.getAudioTracks();
+          let audioTracks = localStream.getAudioTracks();
           if (audioTracks.length === 0) {
-            const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            audioStream.getAudioTracks().forEach(t => localStream.addTrack(t));
+            const aStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            aStream.getAudioTracks().forEach(t => localStream.addTrack(t));
             micEnabled = true;
           } else {
             micEnabled = !micEnabled;
@@ -526,7 +560,7 @@
           ? 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-green-600 hover:bg-green-500 text-white'
           : 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700';
       } catch (err) {
-        alert('Mic ဖွင့်ခွင့် မရရှိပါ');
+        alert('Mic: ' + mediaErrorText(err));
       }
     }
 
@@ -535,11 +569,11 @@
         const vidEl = document.getElementById('localVideo');
         const offState = document.getElementById('videoOffState');
         if (!localStream) {
-          await ensureStream(true, true);
+          localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          vidEl.srcObject = localStream;
           camEnabled = true;
-          micEnabled = true;
         } else {
-          const videoTracks = localStream.getVideoTracks();
+          let videoTracks = localStream.getVideoTracks();
           if (videoTracks.length === 0) {
             const vStream = await navigator.mediaDevices.getUserMedia({ video: true });
             vStream.getVideoTracks().forEach(t => localStream.addTrack(t));
@@ -556,7 +590,7 @@
           ? 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-green-600 hover:bg-green-500 text-white'
           : 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700';
       } catch (err) {
-        alert('Camera ဖွင့်ခွင့် မရရှိပါ');
+        alert('Camera: ' + mediaErrorText(err));
       }
     }
 
@@ -568,12 +602,14 @@
         vidEl.classList.remove('hidden');
         document.getElementById('videoOffState').classList.add('hidden');
         localStream = screenStream;
+        camEnabled = true;
         screenStream.getVideoTracks()[0].onended = () => {
           vidEl.classList.add('hidden');
           document.getElementById('videoOffState').classList.remove('hidden');
+          camEnabled = false;
         };
       } catch (err) {
-        alert('Screen Share ပယ်ဖျက်လိုက်ပါသည်');
+        alert('Screen Share: ' + mediaErrorText(err));
       }
     }
 
@@ -596,6 +632,7 @@
           vidEl.srcObject = localStream;
           vidEl.classList.remove('hidden');
           document.getElementById('videoOffState').classList.add('hidden');
+          camEnabled = true;
         }
         recordedChunks = [];
         mediaRecorder = new MediaRecorder(localStream);
@@ -629,12 +666,13 @@
           document.getElementById('recTimer').textContent = `${m}:${s}`;
         }, 1000);
       } catch (err) {
-        alert('Record စတင်၍ မရပါ');
+        alert('Record: ' + mediaErrorText(err));
       }
     }
 
     document.getElementById('inputStartTime').value = schedule.start;
     document.getElementById('inputEndTime').value = schedule.end;
+    renderClassState();
     updateClock();
     renderStudents();
   </script>
