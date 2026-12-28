@@ -6,9 +6,9 @@
   <title>Ma Win Sandi Kyaw Online Class</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
       background-color: #090d16;
       color: #f3f4f6;
     }
@@ -37,9 +37,9 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.25; }
     }
-    .privacy-blur {
-      filter: blur(22px) brightness(0.45);
-      transform: scale(1.08);
+    .active-tile {
+      border-color: #22c55e !important;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.5);
     }
   </style>
 </head>
@@ -48,22 +48,25 @@
   <div class="max-w-5xl mx-auto px-4 pt-5 space-y-4">
 
     <!-- Header (Triple-click title or add #manage to URL to open management PIN) -->
-    <header class="gold-card rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div class="text-center sm:text-left select-none" onclick="handleTitleClick()">
+    <header class="gold-card rounded-2xl px-5 py-4 flex flex-col lg:flex-row items-center justify-between gap-3">
+      <div class="text-center lg:text-left select-none" onclick="handleTitleClick()">
         <h1 class="text-2xl font-bold tracking-wide text-amber-400 cursor-pointer">Ma Win Sandi Kyaw Online Class</h1>
-        <p class="text-xs text-gray-400 tracking-widest uppercase">Live Video &amp; Tuition Portal</p>
+        <p id="subTitleText" class="text-xs text-gray-400 tracking-widest uppercase">Live Video &amp; Tuition Portal</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center justify-center gap-2">
         <button id="tab-overview" onclick="switchTab('overview')" class="px-4 py-2 rounded-xl text-sm font-semibold gold-btn">Home</button>
         <button id="tab-classroom" onclick="switchTab('classroom')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-800 text-gray-200 hover:bg-gray-700 border border-gray-700">Room</button>
         <button id="tab-payment" onclick="switchTab('payment')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-800 text-gray-200 hover:bg-gray-700 border border-gray-700">Payment</button>
         <button id="tab-manage" onclick="switchTab('manage')" class="hidden px-4 py-2 rounded-xl text-sm font-semibold bg-gray-800 text-amber-300 hover:bg-gray-700 border border-amber-500/40">Manage</button>
+        <button id="btnLangToggle" onclick="toggleLanguage()" class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-400/50">
+          မြန်မာ / English
+        </button>
       </div>
     </header>
 
     <!-- Home Screen Banner -->
     <div class="gold-card rounded-2xl px-5 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <p class="text-sm text-gray-200">Install this app to your Home Screen for quick access</p>
+      <p id="installBannerText" class="text-sm text-gray-200">Install this app to your Home Screen for quick access</p>
       <button id="installBtn" onclick="installApp()" class="gold-btn px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap">+ Add to Home Screen</button>
     </div>
 
@@ -80,20 +83,20 @@
     <section id="view-overview" class="space-y-4">
       <div class="gold-card rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-amber-400">Classroom Access</h2>
-          <p class="text-xs text-gray-400">Click Join to enter the classroom immediately.</p>
+          <h2 id="accessHeading" class="text-base font-bold text-amber-400">Classroom Access</h2>
+          <p id="accessSubText" class="text-xs text-gray-400">Click Join to enter the classroom immediately.</p>
         </div>
-        <button onclick="joinClassroom()" class="gold-btn px-6 py-3 rounded-xl text-sm font-bold">Join</button>
+        <button id="btnJoinClass" onclick="joinClassroom()" class="gold-btn px-6 py-3 rounded-xl text-sm font-bold">Join</button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="gold-card rounded-2xl p-5">
-          <div class="text-xs text-gray-400 mb-1">Start Time</div>
+          <div id="startTimeLabel" class="text-xs text-gray-400 mb-1">Start Time</div>
           <div id="displayStartTime" class="text-lg font-bold text-amber-400">--:--</div>
           <div id="startCountdown" class="text-xs text-green-400 mt-1 font-mono">--:--:--</div>
         </div>
         <div class="gold-card rounded-2xl p-5">
-          <div class="text-xs text-gray-400 mb-1">End Time</div>
+          <div id="endTimeLabel" class="text-xs text-gray-400 mb-1">End Time</div>
           <div id="displayEndTime" class="text-lg font-bold text-amber-400">--:--</div>
           <div id="endCountdown" class="text-xs text-green-400 mt-1 font-mono">--:--:--</div>
         </div>
@@ -101,18 +104,18 @@
 
       <div class="gold-card rounded-2xl p-5">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-bold text-red-400">Unpaid Students</h2>
+          <h2 id="unpaidHeading" class="text-base font-bold text-red-400">Unpaid Students</h2>
           <span id="unpaidCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/40">0</span>
         </div>
         <div id="homeUnpaidList" class="space-y-2 text-sm text-gray-300"></div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <a href="https://t.me/+959787286461" target="_blank" rel="noopener"
+        <a id="telegramBtn" href="https://t.me/+959787286461" target="_blank" rel="noopener"
            class="flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-white bg-sky-500 hover:bg-sky-400 transition">
           <span>Contact Telegram (09787286461)</span>
         </a>
-        <a href="viber://chat?number=%2B959787286461"
+        <a id="viberBtn" href="viber://chat?number=%2B959787286461"
            class="flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-white bg-indigo-500 hover:bg-indigo-400 transition">
           <span>Contact Viber (09787286461)</span>
         </a>
@@ -124,8 +127,8 @@
       <div id="classOpenPanel" class="gold-card rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-lg font-bold text-amber-400">Classroom</h2>
-            <p class="text-xs text-gray-400">Total Students: <span id="roomStudentCount" class="text-white font-semibold">0</span></p>
+            <h2 id="roomHeading" class="text-lg font-bold text-amber-400">Classroom</h2>
+            <p class="text-xs text-gray-400"><span id="totalStudentsLabel">Total Students</span>: <span id="roomStudentCount" class="text-white font-semibold">0</span></p>
           </div>
           <div class="flex items-center gap-2">
             <span id="mediaStatusNote" class="text-xs text-amber-300"></span>
@@ -133,17 +136,52 @@
               <span class="w-2 h-2 rounded-full bg-red-500 rec-dot"></span>
               REC <span id="recTimer" class="font-mono">00:00</span>
             </div>
-            <button onclick="leaveClassroom()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-red-600/25 hover:bg-red-600/40 text-red-300 border border-red-500/40">
+            <button onclick="leaveClassroom()" class="btn-leave-top px-4 py-1.5 rounded-xl text-xs font-bold bg-red-600/25 hover:bg-red-600/40 text-red-300 border border-red-500/40">
               Leave
             </button>
           </div>
         </div>
 
-        <div class="relative bg-black rounded-2xl overflow-hidden border border-gray-800 aspect-video flex items-center justify-center">
-          <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover hidden privacy-blur"></video>
-          <div id="videoOffState" class="text-center text-gray-500">
-            <p class="text-sm font-medium">Camera is Off</p>
+        <!-- Zoom-style Avatar Tiles (Faces hidden even when camera is on) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div id="hostTile" class="rounded-2xl bg-slate-900/90 border border-slate-700 p-6 min-h-[210px] flex flex-col items-center justify-between">
+            <div class="w-full flex items-center justify-between text-xs text-gray-400">
+              <span id="hostRoleLabel">Host</span>
+              <span id="hostCamBadge" class="px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-300 border border-gray-700">Camera Off</span>
+            </div>
+            <div class="flex flex-col items-center justify-center my-3 space-y-2">
+              <div class="w-20 h-20 rounded-full bg-indigo-600 text-white text-2xl font-bold flex items-center justify-center shadow-lg">
+                WS
+              </div>
+              <div id="hostStatusLabel" class="text-xs text-gray-400">Face hidden (Avatar mode)</div>
+            </div>
+            <div class="w-full flex items-center justify-between text-xs">
+              <span class="font-semibold text-white">Ma Win Sandi Kyaw</span>
+              <span id="hostMicBadge" class="text-gray-400">Mic Off</span>
+            </div>
           </div>
+
+          <div id="studentTile" class="rounded-2xl bg-slate-900/90 border border-slate-700 p-6 min-h-[210px] flex flex-col items-center justify-between">
+            <div class="w-full flex items-center justify-between text-xs text-gray-400">
+              <span id="studentRoleLabel">Participant</span>
+              <span id="studentCamBadge" class="px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-300 border border-gray-700">Camera Off</span>
+            </div>
+            <div class="flex flex-col items-center justify-center my-3 space-y-2">
+              <div class="w-20 h-20 rounded-full bg-purple-600 text-white text-2xl font-bold flex items-center justify-center shadow-lg">
+                ST
+              </div>
+              <div id="studentStatusLabel" class="text-xs text-gray-400">Face hidden (Avatar mode)</div>
+            </div>
+            <div class="w-full flex items-center justify-between text-xs">
+              <span id="studentNameLabel" class="font-semibold text-white">Student (You)</span>
+              <span id="studentMicBadge" class="text-gray-400">Mic Off</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screen Share Preview -->
+        <div id="screenShareBox" class="hidden relative bg-black rounded-2xl overflow-hidden border border-gray-800 aspect-video flex items-center justify-center">
+          <video id="screenVideo" autoplay playsinline muted class="w-full h-full object-contain"></video>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-3">
@@ -153,22 +191,19 @@
           <button id="btnCam" onclick="toggleCam()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700">
             Camera
           </button>
-          <button id="btnBlur" onclick="toggleFaceBlur()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40">
-            Hide Face (ON)
-          </button>
           <button id="btnScreen" onclick="toggleScreen()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700">
             Screen Share
           </button>
           <button id="btnRecord" onclick="toggleRecord()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white">
             Record
           </button>
-          <button onclick="leaveClassroom()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-700 hover:bg-red-600 text-white">
+          <button onclick="leaveClassroom()" class="btn-leave-bottom px-5 py-2.5 rounded-xl text-sm font-bold bg-red-700 hover:bg-red-600 text-white">
             Leave
           </button>
         </div>
 
         <div id="recordingsBox" class="hidden pt-3 border-t border-gray-800 space-y-2">
-          <h3 class="text-sm font-semibold text-amber-400">Recordings</h3>
+          <h3 id="recordingsHeading" class="text-sm font-semibold text-amber-400">Recordings</h3>
           <div id="recordingsList" class="space-y-2"></div>
         </div>
       </div>
@@ -177,40 +212,40 @@
     <!-- TAB 3: PAYMENT -->
     <section id="view-payment" class="hidden space-y-4">
       <div class="gold-card rounded-2xl p-5 space-y-4">
-        <h2 class="text-lg font-bold text-amber-400">Tuition Payment</h2>
+        <h2 id="paymentHeading" class="text-lg font-bold text-amber-400">Tuition Payment</h2>
 
         <div class="rounded-xl bg-gray-900 border border-gray-800 p-4">
-          <div class="text-xs text-gray-400">Payment Phone Number</div>
+          <div id="payPhoneLabel" class="text-xs text-gray-400">Payment Phone Number</div>
           <div class="text-xl font-bold font-mono text-amber-300 mt-1">09787286461</div>
         </div>
 
         <form onsubmit="submitSlip(event)" class="rounded-xl bg-gray-900/80 border border-gray-800 p-4 space-y-3">
-          <div class="text-sm font-semibold text-amber-300">Upload Slip</div>
+          <div id="uploadSlipTitle" class="text-sm font-semibold text-amber-300">Upload Slip</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="slipPayerName" type="text" required class="px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-sm focus:outline-none focus:border-amber-400" placeholder="Parent / Student Name" />
             <input id="slipPhone" type="tel" required class="px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-sm focus:outline-none focus:border-amber-400" placeholder="Phone Number (09xxxxxxxxx)" />
           </div>
           <input id="slipFile" type="file" accept="image/*" required class="block w-full text-xs text-gray-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-gray-950 hover:file:bg-amber-300" />
           <textarea id="slipNote" rows="2" class="w-full px-4 py-2 rounded-xl bg-gray-950 border border-gray-700 text-sm focus:outline-none focus:border-amber-400" placeholder="Note (Optional)"></textarea>
-          <button type="submit" class="gold-btn w-full py-2.5 rounded-xl text-sm font-bold">Send Slip</button>
+          <button id="btnSendSlip" type="submit" class="gold-btn w-full py-2.5 rounded-xl text-sm font-bold">Send Slip</button>
           <div id="slipStatus" class="text-sm font-semibold hidden"></div>
         </form>
 
         <div class="rounded-xl bg-gray-900/70 border border-gray-800 p-4 space-y-3">
-          <label class="block text-xs text-gray-400">Verify Phone Number</label>
+          <label id="verifyPhoneLabel" class="block text-xs text-gray-400">Verify Phone Number</label>
           <div class="flex gap-2">
             <input id="phoneCheckInput" type="tel" class="flex-1 px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-sm focus:outline-none focus:border-amber-400" placeholder="09xxxxxxxxx" />
-            <button onclick="checkPhoneNumber()" class="gold-btn px-5 py-2.5 rounded-xl text-sm font-bold">Check</button>
+            <button id="btnCheckPhone" onclick="checkPhoneNumber()" class="gold-btn px-5 py-2.5 rounded-xl text-sm font-bold">Check</button>
           </div>
           <div id="phoneCheckResult" class="text-sm font-semibold hidden"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <a href="https://t.me/+959787286461" target="_blank" rel="noopener"
+          <a id="tgSlipLink" href="https://t.me/+959787286461" target="_blank" rel="noopener"
              class="flex items-center justify-center py-3 rounded-xl font-bold text-white bg-sky-500 hover:bg-sky-400 transition">
             Send Slip via Telegram
           </a>
-          <a href="viber://chat?number=%2B959787286461"
+          <a id="vbSlipLink" href="viber://chat?number=%2B959787286461"
              class="flex items-center justify-center py-3 rounded-xl font-bold text-white bg-indigo-500 hover:bg-indigo-400 transition">
             Send Slip via Viber
           </a>
@@ -221,19 +256,19 @@
     <!-- TAB 4: MANAGEMENT (PIN Protected) -->
     <section id="view-manage" class="hidden space-y-4">
       <div id="manageLock" class="gold-card rounded-2xl p-6 max-w-md mx-auto text-center space-y-4">
-        <h2 class="text-lg font-bold text-amber-400">Enter PIN</h2>
+        <h2 id="pinHeading" class="text-lg font-bold text-amber-400">Enter PIN</h2>
         <form onsubmit="unlockManage(event)" class="space-y-3">
           <input id="pinInput" type="password" inputmode="numeric" maxlength="6" required
                  class="w-full px-4 py-3 rounded-xl bg-gray-950 border border-gray-700 text-center text-lg font-mono tracking-widest focus:outline-none focus:border-amber-400"
                  placeholder="••••••" />
           <div id="pinError" class="text-xs text-red-400 hidden">Invalid PIN</div>
-          <button type="submit" class="gold-btn w-full py-2.5 rounded-xl text-sm font-bold">Unlock</button>
+          <button id="btnUnlock" type="submit" class="gold-btn w-full py-2.5 rounded-xl text-sm font-bold">Unlock</button>
         </form>
       </div>
 
       <div id="manageContent" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 gold-card rounded-2xl px-5 py-3.5">
-          <div class="text-sm font-semibold text-amber-300">Class Controls</div>
+          <div id="classControlsTitle" class="text-sm font-semibold text-amber-300">Class Controls</div>
           <div class="flex items-center gap-2">
             <button id="btnStartClass" onclick="setClassStarted(true)" class="px-4 py-2 rounded-xl text-xs font-bold bg-green-600 hover:bg-green-500 text-white">
               Start Class
@@ -241,7 +276,7 @@
             <button id="btnEndClass" onclick="setClassStarted(false)" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white">
               End Class
             </button>
-            <button onclick="lockManage()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300">
+            <button id="btnLockManage" onclick="lockManage()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300">
               Lock
             </button>
           </div>
@@ -249,8 +284,8 @@
 
         <div class="gold-card rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold text-amber-400">Payment Log</h2>
-            <button onclick="clearPaymentLogs()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-red-600/20 hover:bg-red-600/40 text-red-300 border border-red-500/30">
+            <h2 id="paymentLogHeading" class="text-lg font-bold text-amber-400">Payment Log</h2>
+            <button id="btnClearLog" onclick="clearPaymentLogs()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-red-600/20 hover:bg-red-600/40 text-red-300 border border-red-500/30">
               Clear Log
             </button>
           </div>
@@ -258,37 +293,37 @@
         </div>
 
         <div class="gold-card rounded-2xl p-5 space-y-4">
-          <h2 class="text-lg font-bold text-amber-400">Class Schedule</h2>
+          <h2 id="scheduleHeading" class="text-lg font-bold text-amber-400">Class Schedule</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs text-gray-400 mb-1">Start Time</label>
+              <label id="schedStartLabel" class="block text-xs text-gray-400 mb-1">Start Time</label>
               <input id="inputStartTime" type="time" class="w-full px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-sm text-white focus:outline-none focus:border-amber-400" />
             </div>
             <div>
-              <label class="block text-xs text-gray-400 mb-1">End Time</label>
+              <label id="schedEndLabel" class="block text-xs text-gray-400 mb-1">End Time</label>
               <input id="inputEndTime" type="time" class="w-full px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-sm text-white focus:outline-none focus:border-amber-400" />
             </div>
           </div>
-          <button onclick="saveClassTimes()" class="gold-btn px-6 py-2.5 rounded-xl text-sm font-bold">Save Schedule</button>
+          <button id="btnSaveSchedule" onclick="saveClassTimes()" class="gold-btn px-6 py-2.5 rounded-xl text-sm font-bold">Save Schedule</button>
         </div>
 
         <div class="gold-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-lg font-bold text-amber-400">Students</h2>
+            <h2 id="studentsHeading" class="text-lg font-bold text-amber-400">Students</h2>
             <div class="flex gap-3 text-xs">
-              <span class="px-3 py-1 rounded-full bg-gray-800 border border-gray-700">Total: <b id="totalCount">0</b></span>
-              <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-300 border border-green-500/30">Paid: <b id="paidCount">0</b></span>
-              <span class="px-3 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-500/30">Unpaid: <b id="unpaidCount">0</b></span>
+              <span class="px-3 py-1 rounded-full bg-gray-800 border border-gray-700"><span id="lblTotal">Total</span>: <b id="totalCount">0</b></span>
+              <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-300 border border-green-500/30"><span id="lblPaid">Paid</span>: <b id="paidCount">0</b></span>
+              <span class="px-3 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-500/30"><span id="lblUnpaid">Unpaid</span>: <b id="unpaidCount">0</b></span>
             </div>
           </div>
 
           <form onsubmit="addStudent(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input id="studentName" type="text" required class="px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-sm focus:outline-none focus:border-amber-400" placeholder="Student Name" />
             <select id="studentStatusSelect" class="px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-sm focus:outline-none focus:border-amber-400">
-              <option value="unpaid">Unpaid</option>
-              <option value="paid">Paid</option>
+              <option id="optUnpaid" value="unpaid">Unpaid</option>
+              <option id="optPaid" value="paid">Paid</option>
             </select>
-            <button type="submit" class="gold-btn px-5 py-2.5 rounded-xl text-sm font-bold">+ Add Student</button>
+            <button id="btnAddStudent" type="submit" class="gold-btn px-5 py-2.5 rounded-xl text-sm font-bold">+ Add Student</button>
           </form>
 
           <div id="manageStudentList" class="space-y-2 pt-2"></div>
@@ -304,18 +339,190 @@
     const BOT_TOKEN = '9285479938:AAG5EFEnJPrfdq-WPT4UcUCnANPpNk5YvfI';
     const CHAT_ID = '1732340182';
 
+    const I18N = {
+      en: {
+        subTitle: 'LIVE VIDEO & TUITION PORTAL',
+        home: 'Home',
+        room: 'Room',
+        payment: 'Payment',
+        manage: 'Manage',
+        installBanner: 'Install this app to your Home Screen for quick access',
+        installBtn: '+ Add to Home Screen',
+        liveOpen: 'LIVE • Class Open',
+        liveClosed: 'OFFLINE • Class Closed',
+        accessHeading: 'Classroom Access',
+        accessSub: 'Click Join to enter the classroom immediately.',
+        joinBtn: 'Join',
+        startTime: 'Start Time',
+        endTime: 'End Time',
+        remaining: 'Remaining',
+        unpaidHeading: 'Unpaid Students',
+        noUnpaid: 'No unpaid students',
+        unpaidTag: 'Unpaid',
+        paidTag: 'Paid',
+        tgContact: 'Contact Telegram (09787286461)',
+        vbContact: 'Contact Viber (09787286461)',
+        roomHeading: 'Classroom',
+        totalStudents: 'Total Students',
+        leaveBtn: 'Leave',
+        hostRole: 'Host',
+        studentRole: 'Participant',
+        studentYou: 'Student (You)',
+        camOff: 'Camera Off',
+        camOnHidden: 'Camera ON (Face Hidden)',
+        micOff: 'Mic Off',
+        micOn: 'Mic ON',
+        faceHiddenLabel: 'Face hidden (Avatar mode)',
+        faceActiveHidden: 'Camera active • Face hidden',
+        micBtn: 'Mic',
+        camBtn: 'Camera',
+        screenBtn: 'Screen Share',
+        recordBtn: 'Record',
+        stopBtn: 'Stop',
+        recordingsHeading: 'Recordings',
+        paymentHeading: 'Tuition Payment',
+        payPhoneLabel: 'Payment Phone Number',
+        uploadSlipTitle: 'Upload Slip',
+        payerPlaceholder: 'Parent / Student Name',
+        phonePlaceholder: 'Phone Number (09xxxxxxxxx)',
+        notePlaceholder: 'Note (Optional)',
+        sendSlipBtn: 'Send Slip',
+        verifyPhoneLabel: 'Verify Phone Number',
+        checkBtn: 'Check',
+        phoneNotAllowed: 'This phone number is not allowed',
+        tgSlip: 'Send Slip via Telegram',
+        vbSlip: 'Send Slip via Viber',
+        pinHeading: 'Enter PIN',
+        pinInvalid: 'Invalid PIN',
+        unlockBtn: 'Unlock',
+        classControlsTitle: 'Class Controls',
+        startClassBtn: 'Start Class',
+        endClassBtn: 'End Class',
+        lockBtn: 'Lock',
+        paymentLogHeading: 'Payment Log',
+        clearLogBtn: 'Clear Log',
+        noPaymentLogs: 'No payment records yet',
+        dateLbl: 'Date',
+        timeLbl: 'Time',
+        noteLbl: 'Note',
+        viewSlipBtn: 'View Slip',
+        scheduleHeading: 'Class Schedule',
+        saveScheduleBtn: 'Save Schedule',
+        studentsHeading: 'Students',
+        totalLbl: 'Total',
+        paidLbl: 'Paid',
+        unpaidLbl: 'Unpaid',
+        studentNamePlaceholder: 'Student Name',
+        addStudentBtn: '+ Add Student',
+        noStudents: 'No students added',
+        markPaidBtn: 'Mark Paid',
+        markUnpaidBtn: 'Mark Unpaid',
+        deleteBtn: 'Delete',
+        selectSlipMsg: 'Please select a slip image',
+        sendingMsg: 'Sending...',
+        slipSentMsg: 'Slip sent successfully',
+        savedToLogMsg: 'Saved to log',
+        installPromptFallback: 'Open the browser menu and tap "Add to Home Screen".'
+      },
+      my: {
+        subTitle: 'တိုက်ရိုက်သင်ကြားရေးနှင့် သင်တန်းကြေးစနစ်',
+        home: 'ပင်မ',
+        room: 'စာသင်ခန်း',
+        payment: 'ငွေလွှဲ',
+        manage: 'စီမံခန့်ခွဲမှု',
+        installBanner: 'Home Screen မှာ App လို တင်ပြီး ဖွင့်သုံးနိုင်ပါသည်',
+        installBtn: '+ Home Screen ထည့်မည်',
+        liveOpen: 'LIVE • အတန်းဖွင့်ထားသည်',
+        liveClosed: 'OFFLINE • အတန်းပိတ်ထားသည်',
+        accessHeading: 'စာသင်ခန်း ဝင်ရောက်ရန်',
+        accessSub: 'စာသင်ခန်းထဲ ချက်ချင်းဝင်ရန် Join ကို နှိပ်ပါ။',
+        joinBtn: 'Join',
+        startTime: 'အတန်းစချိန်',
+        endTime: 'အတန်းပြီးချိန်',
+        remaining: 'ကျန်ချိန်',
+        unpaidHeading: 'သင်တန်းကြေး မပေးသေးသူများ',
+        noUnpaid: 'မပေးသေးသူ မရှိပါ',
+        unpaidTag: 'မပေးသေး',
+        paidTag: 'ပေးပြီး',
+        tgContact: 'Telegram ဆက်သွယ်ရန် (09787286461)',
+        vbContact: 'Viber ဆက်သွယ်ရန် (09787286461)',
+        roomHeading: 'စာသင်ခန်း',
+        totalStudents: 'ကျောင်းသားဦးရေ',
+        leaveBtn: 'Leave',
+        hostRole: 'ဆရာမ',
+        studentRole: 'ကျောင်းသား',
+        studentYou: 'သင် (You)',
+        camOff: 'Camera ပိတ်ထားသည်',
+        camOnHidden: 'Camera ဖွင့်ထားသည် (မျက်နှာကွယ်ထားသည်)',
+        micOff: 'Mic ပိတ်ထားသည်',
+        micOn: 'Mic ဖွင့်ထားသည်',
+        faceHiddenLabel: 'မျက်နှာမပြဘဲ Avatar ပုံစံဖြင့် ပြသထားသည်',
+        faceActiveHidden: 'Camera ဖွင့်ထားသည် • မျက်နှာကွယ်ထားသည်',
+        micBtn: 'Mic',
+        camBtn: 'Camera',
+        screenBtn: 'Screen Share',
+        recordBtn: 'Record',
+        stopBtn: 'Stop',
+        recordingsHeading: 'မှတ်တမ်းဗီဒီယိုများ',
+        paymentHeading: 'သင်တန်းကြေး ငွေလွှဲ',
+        payPhoneLabel: 'ငွေလွှဲရန် ဖုန်းနံပါတ်',
+        uploadSlipTitle: 'ပြေစာတင်ရန်',
+        payerPlaceholder: 'မိဘ / ကျောင်းသားအမည်',
+        phonePlaceholder: 'ဖုန်းနံပါတ် (09xxxxxxxxx)',
+        notePlaceholder: 'မှတ်ချက် (Optional)',
+        sendSlipBtn: 'Send Slip',
+        verifyPhoneLabel: 'ဖုန်းနံပါတ် စစ်ဆေးရန်',
+        checkBtn: 'Check',
+        phoneNotAllowed: 'ဤဖုန်းနံပါတ်ကို ပြသခွင့်မရှိပါ',
+        tgSlip: 'Telegram မှ ပြေစာပို့ရန်',
+        vbSlip: 'Viber မှ ပြေစာပို့ရန်',
+        pinHeading: 'PIN နံပါတ် ရိုက်ထည့်ပါ',
+        pinInvalid: 'PIN နံပါတ် မှားယွင်းနေပါသည်',
+        unlockBtn: 'Unlock',
+        classControlsTitle: 'အတန်း ထိန်းချုပ်မှု',
+        startClassBtn: 'Start Class',
+        endClassBtn: 'End Class',
+        lockBtn: 'Lock',
+        paymentLogHeading: 'ငွေသွင်းထားသူ စာရင်း',
+        clearLogBtn: 'စာရင်းရှင်းရန်',
+        noPaymentLogs: 'ငွေသွင်းမှတ်တမ်း မရှိသေးပါ',
+        dateLbl: 'ရက်စွဲ',
+        timeLbl: 'အချိန်',
+        noteLbl: 'မှတ်ချက်',
+        viewSlipBtn: 'ပြေစာကြည့်ရန်',
+        scheduleHeading: 'အတန်းချိန် သတ်မှတ်ရန်',
+        saveScheduleBtn: 'Save Schedule',
+        studentsHeading: 'ကျောင်းသားစာရင်း',
+        totalLbl: 'စုစုပေါင်း',
+        paidLbl: 'ပေးပြီး',
+        unpaidLbl: 'မပေးသေး',
+        studentNamePlaceholder: 'ကျောင်းသားအမည်',
+        addStudentBtn: '+ Add Student',
+        noStudents: 'ကျောင်းသားစာရင်း မရှိသေးပါ',
+        markPaidBtn: 'ပေးပြီးပြောင်းရန်',
+        markUnpaidBtn: 'မပေးသေးပြောင်းရန်',
+        deleteBtn: 'ဖျက်ရန်',
+        selectSlipMsg: 'ပြေစာပုံ ရွေးချယ်ပါ',
+        sendingMsg: 'ပို့နေပါသည်...',
+        slipSentMsg: 'ပြေစာ ပို့ပြီးပါပြီ',
+        savedToLogMsg: 'စာရင်းထဲ မှတ်တမ်းတင်ပြီးပါပြီ',
+        installPromptFallback: 'Browser Menu မှ "Add to Home Screen" ကို နှိပ်၍ ထည့်နိုင်ပါသည်။'
+      }
+    };
+
+    let currentLang = localStorage.getItem('classroom_lang') || 'en';
     let isManageUnlocked = false;
     let titleClicks = 0;
     let clickTimer = null;
-    let faceBlurEnabled = true;
     let classStarted = JSON.parse(localStorage.getItem('classroom_started') || 'true');
     let students = JSON.parse(localStorage.getItem('classroom_students') || '[]');
     let schedule = JSON.parse(localStorage.getItem('classroom_schedule') || '{"start":"","end":""}');
     let paymentLogs = JSON.parse(localStorage.getItem('classroom_payment_logs') || '[]');
 
-    let localStream = null;
+    let audioStream = null;
+    let screenStream = null;
     let micEnabled = false;
-    let camEnabled = false;
+    let camAvatarEnabled = false;
     let mediaRecorder = null;
     let recordedChunks = [];
     let recInterval = null;
@@ -327,12 +534,113 @@
       deferredPrompt = e;
     });
     function installApp() {
+      const t = I18N[currentLang];
       if (deferredPrompt) {
         deferredPrompt.prompt();
         deferredPrompt = null;
       } else {
-        alert('Open the browser menu and tap "Add to Home Screen".');
+        alert(t.installPromptFallback);
       }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'my' : 'en';
+      localStorage.setItem('classroom_lang', currentLang);
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      const t = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.getElementById('subTitleText').textContent = t.subTitle;
+      document.getElementById('tab-overview').textContent = t.home;
+      document.getElementById('tab-classroom').textContent = t.room;
+      document.getElementById('tab-payment').textContent = t.payment;
+      document.getElementById('tab-manage').textContent = t.manage;
+      document.getElementById('installBannerText').textContent = t.installBanner;
+      document.getElementById('installBtn').textContent = t.installBtn;
+      document.getElementById('accessHeading').textContent = t.accessHeading;
+      document.getElementById('accessSubText').textContent = t.accessSub;
+      document.getElementById('btnJoinClass').textContent = t.joinBtn;
+      document.getElementById('startTimeLabel').textContent = t.startTime;
+      document.getElementById('endTimeLabel').textContent = t.endTime;
+      document.getElementById('unpaidHeading').textContent = t.unpaidHeading;
+      document.getElementById('telegramBtn').querySelector('span').textContent = t.tgContact;
+      document.getElementById('viberBtn').querySelector('span').textContent = t.vbContact;
+      document.getElementById('roomHeading').textContent = t.roomHeading;
+      document.getElementById('totalStudentsLabel').textContent = t.totalStudents;
+      document.querySelectorAll('.btn-leave-top, .btn-leave-bottom').forEach(b => b.textContent = t.leaveBtn);
+      document.getElementById('hostRoleLabel').textContent = t.hostRole;
+      document.getElementById('studentRoleLabel').textContent = t.studentRole;
+      document.getElementById('studentNameLabel').textContent = t.studentYou;
+      document.getElementById('btnMic').textContent = t.micBtn;
+      document.getElementById('btnCam').textContent = t.camBtn;
+      document.getElementById('btnScreen').textContent = t.screenBtn;
+      document.getElementById('btnRecord').textContent = (mediaRecorder && mediaRecorder.state === 'recording') ? t.stopBtn : t.recordBtn;
+      document.getElementById('recordingsHeading').textContent = t.recordingsHeading;
+      document.getElementById('paymentHeading').textContent = t.paymentHeading;
+      document.getElementById('payPhoneLabel').textContent = t.payPhoneLabel;
+      document.getElementById('uploadSlipTitle').textContent = t.uploadSlipTitle;
+      document.getElementById('slipPayerName').placeholder = t.payerPlaceholder;
+      document.getElementById('slipPhone').placeholder = t.phonePlaceholder;
+      document.getElementById('slipNote').placeholder = t.notePlaceholder;
+      document.getElementById('btnSendSlip').textContent = t.sendSlipBtn;
+      document.getElementById('verifyPhoneLabel').textContent = t.verifyPhoneLabel;
+      document.getElementById('btnCheckPhone').textContent = t.checkBtn;
+      document.getElementById('tgSlipLink').textContent = t.tgSlip;
+      document.getElementById('vbSlipLink').textContent = t.vbSlip;
+      document.getElementById('pinHeading').textContent = t.pinHeading;
+      document.getElementById('pinError').textContent = t.pinInvalid;
+      document.getElementById('btnUnlock').textContent = t.unlockBtn;
+      document.getElementById('classControlsTitle').textContent = t.classControlsTitle;
+      document.getElementById('btnStartClass').textContent = t.startClassBtn;
+      document.getElementById('btnEndClass').textContent = t.endClassBtn;
+      document.getElementById('btnLockManage').textContent = t.lockBtn;
+      document.getElementById('paymentLogHeading').textContent = t.paymentLogHeading;
+      document.getElementById('btnClearLog').textContent = t.clearLogBtn;
+      document.getElementById('scheduleHeading').textContent = t.scheduleHeading;
+      document.getElementById('schedStartLabel').textContent = t.startTime;
+      document.getElementById('schedEndLabel').textContent = t.endTime;
+      document.getElementById('btnSaveSchedule').textContent = t.saveScheduleBtn;
+      document.getElementById('studentsHeading').textContent = t.studentsHeading;
+      document.getElementById('lblTotal').textContent = t.totalLbl;
+      document.getElementById('lblPaid').textContent = t.paidLbl;
+      document.getElementById('lblUnpaid').textContent = t.unpaidLbl;
+      document.getElementById('studentName').placeholder = t.studentNamePlaceholder;
+      document.getElementById('optUnpaid').textContent = t.unpaidTag;
+      document.getElementById('optPaid').textContent = t.paidTag;
+      document.getElementById('btnAddStudent').textContent = t.addStudentBtn;
+
+      updateRoomTiles();
+      renderClassState();
+      updateClock();
+      renderStudents();
+      renderPaymentLogs();
+    }
+
+    function updateRoomTiles() {
+      const t = I18N[currentLang];
+      const sTile = document.getElementById('studentTile');
+      const sCamBadge = document.getElementById('studentCamBadge');
+      const sMicBadge = document.getElementById('studentMicBadge');
+      const sStatus = document.getElementById('studentStatusLabel');
+      const hCamBadge = document.getElementById('hostCamBadge');
+      const hMicBadge = document.getElementById('hostMicBadge');
+      const hStatus = document.getElementById('hostStatusLabel');
+
+      sTile.classList.toggle('active-tile', camAvatarEnabled || micEnabled);
+      sCamBadge.textContent = camAvatarEnabled ? t.camOnHidden : t.camOff;
+      sCamBadge.className = camAvatarEnabled
+        ? 'px-2.5 py-0.5 rounded-full bg-green-500/20 text-green-300 border border-green-500/40'
+        : 'px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-300 border border-gray-700';
+
+      sMicBadge.textContent = micEnabled ? t.micOn : t.micOff;
+      sMicBadge.className = micEnabled ? 'text-green-400 font-semibold' : 'text-gray-400';
+      sStatus.textContent = camAvatarEnabled ? t.faceActiveHidden : t.faceHiddenLabel;
+
+      hCamBadge.textContent = t.camOff;
+      hMicBadge.textContent = t.micOff;
+      hStatus.textContent = t.faceHiddenLabel;
     }
 
     function fileToDataUrl(file) {
@@ -345,21 +653,22 @@
     }
 
     function renderPaymentLogs() {
+      const t = I18N[currentLang];
       const box = document.getElementById('paymentLogList');
       if (!box) return;
       if (paymentLogs.length === 0) {
-        box.innerHTML = '<div class="text-gray-500 text-sm">No payment records yet</div>';
+        box.innerHTML = `<div class="text-gray-500 text-sm">${t.noPaymentLogs}</div>`;
         return;
       }
       box.innerHTML = paymentLogs.map(item => `
         <div class="rounded-xl bg-gray-900 border border-gray-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="font-bold text-white">${item.payerName} <span class="text-xs font-mono text-amber-300">(${item.phone})</span></div>
-            <div class="text-xs text-green-400 font-mono">Date: ${item.dateStr} • Time: ${item.timeStr}</div>
-            ${item.note ? `<div class="text-xs text-gray-300">Note: ${item.note}</div>` : ''}
+            <div class="text-xs text-green-400 font-mono">${t.dateLbl}: ${item.dateStr} • ${t.timeLbl}: ${item.timeStr}</div>
+            ${item.note ? `<div class="text-xs text-gray-300">${t.noteLbl}: ${item.note}</div>` : ''}
           </div>
           <div class="flex items-center gap-2">
-            ${item.slipDataUrl ? `<a href="${item.slipDataUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-bold gold-btn">View Slip</a>` : ''}
+            ${item.slipDataUrl ? `<a href="${item.slipDataUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-bold gold-btn">${t.viewSlipBtn}</a>` : ''}
           </div>
         </div>
       `).join('');
@@ -377,6 +686,7 @@
     }
 
     function leaveClassroom() {
+      const t = I18N[currentLang];
       if (mediaRecorder && mediaRecorder.state === 'recording') {
         mediaRecorder.stop();
         clearInterval(recInterval);
@@ -384,31 +694,27 @@
         badge.classList.add('hidden');
         badge.classList.remove('flex');
         const btn = document.getElementById('btnRecord');
-        btn.textContent = 'Record';
+        btn.textContent = t.recordBtn;
         btn.className = 'px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white';
       }
-      if (localStream) {
-        localStream.getTracks().forEach(track => track.stop());
-        localStream = null;
+      if (audioStream) {
+        audioStream.getTracks().forEach(track => track.stop());
+        audioStream = null;
       }
-      const vidEl = document.getElementById('localVideo');
-      vidEl.srcObject = null;
-      vidEl.classList.add('hidden');
-      document.getElementById('videoOffState').classList.remove('hidden');
+      if (screenStream) {
+        screenStream.getTracks().forEach(track => track.stop());
+        screenStream = null;
+      }
+      const scrVid = document.getElementById('screenVideo');
+      scrVid.srcObject = null;
+      document.getElementById('screenShareBox').classList.add('hidden');
       micEnabled = false;
-      camEnabled = false;
+      camAvatarEnabled = false;
+      updateRoomTiles();
       document.getElementById('btnMic').className = 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700';
       document.getElementById('btnCam').className = 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700';
       setMediaNote('');
       switchTab('overview');
-    }
-
-    function toggleFaceBlur() {
-      faceBlurEnabled = !faceBlurEnabled;
-      const vidEl = document.getElementById('localVideo');
-      const btn = document.getElementById('btnBlur');
-      vidEl.classList.toggle('privacy-blur', faceBlurEnabled);
-      btn.textContent = faceBlurEnabled ? 'Hide Face (ON)' : 'Hide Face (OFF)';
     }
 
     function setMediaNote(msg) {
@@ -436,16 +742,17 @@
     });
 
     function renderClassState() {
+      const t = I18N[currentLang];
       const dot = document.getElementById('liveDot');
       const txt = document.getElementById('liveText');
       if (classStarted) {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-green-400 pulse-dot';
         txt.className = 'text-sm font-semibold text-white';
-        txt.textContent = 'LIVE • Class Open';
+        txt.textContent = t.liveOpen;
       } else {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-gray-500';
         txt.className = 'text-sm font-semibold text-gray-300';
-        txt.textContent = 'OFFLINE • Class Closed';
+        txt.textContent = t.liveClosed;
       }
     }
 
@@ -472,6 +779,7 @@
 
     async function submitSlip(e) {
       e.preventDefault();
+      const t = I18N[currentLang];
       const payerName = document.getElementById('slipPayerName').value.trim();
       const phone = document.getElementById('slipPhone').value.trim();
       const file = document.getElementById('slipFile').files[0];
@@ -481,7 +789,7 @@
 
       if (!file) {
         statusEl.className = 'text-sm font-semibold text-red-400';
-        statusEl.textContent = 'Please select a slip image';
+        statusEl.textContent = t.selectSlipMsg;
         return;
       }
 
@@ -516,7 +824,7 @@
 
       try {
         statusEl.className = 'text-sm font-semibold text-amber-300';
-        statusEl.textContent = 'Sending...';
+        statusEl.textContent = t.sendingMsg;
         const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
           method: 'POST',
           body: formData
@@ -524,15 +832,15 @@
         const data = await res.json();
         if (data.ok) {
           statusEl.className = 'text-sm font-semibold text-green-400';
-          statusEl.textContent = 'Slip sent successfully';
+          statusEl.textContent = t.slipSentMsg;
           e.target.reset();
         } else {
           statusEl.className = 'text-sm font-semibold text-amber-300';
-          statusEl.textContent = 'Saved to log (' + (data.description || 'Telegram send failed') + ')';
+          statusEl.textContent = `${t.savedToLogMsg} (${data.description || 'Telegram error'})`;
         }
       } catch (err) {
         statusEl.className = 'text-sm font-semibold text-amber-300';
-        statusEl.textContent = 'Saved to log (Connection error)';
+        statusEl.textContent = `${t.savedToLogMsg} (Network error)`;
       }
     }
 
@@ -561,6 +869,7 @@
     }
 
     function checkPhoneNumber() {
+      const t = I18N[currentLang];
       const val = document.getElementById('phoneCheckInput').value.replace(/\s+/g, '');
       const result = document.getElementById('phoneCheckResult');
       result.classList.remove('hidden');
@@ -569,7 +878,7 @@
         result.textContent = val;
       } else {
         result.className = 'text-sm font-semibold text-red-400';
-        result.textContent = 'This phone number is not allowed';
+        result.textContent = t.phoneNotAllowed;
       }
     }
 
@@ -582,6 +891,7 @@
     }
 
     function getCountdown(timeStr) {
+      const t = I18N[currentLang];
       if (!timeStr) return '--:--:--';
       const now = new Date();
       const [h, m] = timeStr.split(':').map(Number);
@@ -592,7 +902,7 @@
       const hh = Math.floor(diff / 3600).toString().padStart(2, '0');
       const mm = Math.floor((diff % 3600) / 60).toString().padStart(2, '0');
       const ss = (diff % 60).toString().padStart(2, '0');
-      return `Remaining: ${hh}:${mm}:${ss}`;
+      return `${t.remaining}: ${hh}:${mm}:${ss}`;
     }
 
     function updateClock() {
@@ -642,6 +952,7 @@
     }
 
     function renderStudents() {
+      const t = I18N[currentLang];
       const total = students.length;
       const paid = students.filter(s => s.status === 'paid').length;
       const unpaidList = students.filter(s => s.status !== 'paid');
@@ -654,34 +965,34 @@
 
       const homeContainer = document.getElementById('homeUnpaidList');
       if (unpaidList.length === 0) {
-        homeContainer.innerHTML = '<div class="text-gray-500 text-sm">No unpaid students</div>';
+        homeContainer.innerHTML = `<div class="text-gray-500 text-sm">${t.noUnpaid}</div>`;
       } else {
         homeContainer.innerHTML = unpaidList.map(s => `
           <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30">
             <span class="font-medium text-white">${s.name}</span>
-            <span class="text-xs font-bold text-red-300">Unpaid</span>
+            <span class="text-xs font-bold text-red-300">${t.unpaidTag}</span>
           </div>
         `).join('');
       }
 
       const manageContainer = document.getElementById('manageStudentList');
       if (students.length === 0) {
-        manageContainer.innerHTML = '<div class="text-gray-500 text-sm text-center py-4">No students added</div>';
+        manageContainer.innerHTML = `<div class="text-gray-500 text-sm text-center py-4">${t.noStudents}</div>`;
       } else {
         manageContainer.innerHTML = students.map(s => `
           <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-xl bg-gray-900 border border-gray-800">
             <div class="flex items-center gap-3">
               <span class="font-semibold text-white">${s.name}</span>
               ${s.status === 'paid'
-                ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-500/20 text-green-300 border border-green-500/30">Paid</span>'
-                : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/30">Unpaid</span>'}
+                ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-500/20 text-green-300 border border-green-500/30">${t.paidTag}</span>`
+                : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/30">${t.unpaidTag}</span>`}
             </div>
             <div class="flex items-center gap-2">
               <button onclick="togglePayment(${s.id})" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700">
-                ${s.status === 'paid' ? 'Mark Unpaid' : 'Mark Paid'}
+                ${s.status === 'paid' ? t.markUnpaidBtn : t.markPaidBtn}
               </button>
               <button onclick="deleteStudent(${s.id})" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600/20 hover:bg-red-600/40 text-red-300 border border-red-500/30">
-                Delete
+                ${t.deleteBtn}
               </button>
             </div>
           </div>
@@ -697,23 +1008,17 @@
     }
 
     async function toggleMic() {
+      const t = I18N[currentLang];
       try {
-        if (!localStream) {
-          localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-          document.getElementById('localVideo').srcObject = localStream;
+        if (!audioStream) {
+          audioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
           micEnabled = true;
         } else {
-          let audioTracks = localStream.getAudioTracks();
-          if (audioTracks.length === 0) {
-            const aStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            aStream.getAudioTracks().forEach(t => localStream.addTrack(t));
-            micEnabled = true;
-          } else {
-            micEnabled = !micEnabled;
-            audioTracks.forEach(t => t.enabled = micEnabled);
-          }
+          micEnabled = !micEnabled;
+          audioStream.getAudioTracks().forEach(tTrack => tTrack.enabled = micEnabled);
         }
-        setMediaNote(micEnabled ? 'Mic ON' : 'Mic OFF');
+        updateRoomTiles();
+        setMediaNote(micEnabled ? t.micOn : t.micOff);
         document.getElementById('btnMic').className = micEnabled
           ? 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-green-600 hover:bg-green-500 text-white'
           : 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700';
@@ -722,51 +1027,26 @@
       }
     }
 
-    async function toggleCam() {
-      try {
-        const vidEl = document.getElementById('localVideo');
-        const offState = document.getElementById('videoOffState');
-        if (!localStream) {
-          localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-          vidEl.srcObject = localStream;
-          camEnabled = true;
-        } else {
-          let videoTracks = localStream.getVideoTracks();
-          if (videoTracks.length === 0) {
-            const vStream = await navigator.mediaDevices.getUserMedia({ video: true });
-            vStream.getVideoTracks().forEach(t => localStream.addTrack(t));
-            vidEl.srcObject = localStream;
-            camEnabled = true;
-          } else {
-            camEnabled = !camEnabled;
-            videoTracks.forEach(t => t.enabled = camEnabled);
-          }
-        }
-        vidEl.classList.toggle('hidden', !camEnabled);
-        offState.classList.toggle('hidden', camEnabled);
-        setMediaNote(camEnabled ? 'Camera ON' : 'Camera OFF');
-        document.getElementById('btnCam').className = camEnabled
-          ? 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-green-600 hover:bg-green-500 text-white'
-          : 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700';
-      } catch (err) {
-        setMediaNote('Camera: ' + mediaErrorText(err));
-      }
+    function toggleCam() {
+      const t = I18N[currentLang];
+      camAvatarEnabled = !camAvatarEnabled;
+      updateRoomTiles();
+      setMediaNote(camAvatarEnabled ? t.camOnHidden : t.camOff);
+      document.getElementById('btnCam').className = camAvatarEnabled
+        ? 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-green-600 hover:bg-green-500 text-white'
+        : 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700';
     }
 
     async function toggleScreen() {
       try {
-        const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-        const vidEl = document.getElementById('localVideo');
-        vidEl.srcObject = screenStream;
-        vidEl.classList.remove('hidden');
-        document.getElementById('videoOffState').classList.add('hidden');
-        localStream = screenStream;
-        camEnabled = true;
+        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        const scrVid = document.getElementById('screenVideo');
+        scrVid.srcObject = screenStream;
+        document.getElementById('screenShareBox').classList.remove('hidden');
         setMediaNote('Screen Share ON');
         screenStream.getVideoTracks()[0].onended = () => {
-          vidEl.classList.add('hidden');
-          document.getElementById('videoOffState').classList.remove('hidden');
-          camEnabled = false;
+          document.getElementById('screenShareBox').classList.add('hidden');
+          scrVid.srcObject = null;
           setMediaNote('');
         };
       } catch (err) {
@@ -775,6 +1055,7 @@
     }
 
     async function toggleRecord() {
+      const t = I18N[currentLang];
       const btn = document.getElementById('btnRecord');
       const badge = document.getElementById('recBadge');
       if (mediaRecorder && mediaRecorder.state === 'recording') {
@@ -782,21 +1063,19 @@
         clearInterval(recInterval);
         badge.classList.add('hidden');
         badge.classList.remove('flex');
-        btn.textContent = 'Record';
+        btn.textContent = t.recordBtn;
         btn.className = 'px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white';
         return;
       }
       try {
-        if (!localStream) {
-          localStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-          const vidEl = document.getElementById('localVideo');
-          vidEl.srcObject = localStream;
-          vidEl.classList.remove('hidden');
-          document.getElementById('videoOffState').classList.add('hidden');
-          camEnabled = true;
+        const activeStream = screenStream || audioStream || await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        if (!screenStream && activeStream.getVideoTracks().length > 0) {
+          screenStream = activeStream;
+          document.getElementById('screenVideo').srcObject = screenStream;
+          document.getElementById('screenShareBox').classList.remove('hidden');
         }
         recordedChunks = [];
-        mediaRecorder = new MediaRecorder(localStream);
+        mediaRecorder = new MediaRecorder(activeStream);
         mediaRecorder.ondataavailable = (e) => {
           if (e.data.size > 0) recordedChunks.push(e.data);
         };
@@ -818,7 +1097,7 @@
         document.getElementById('recTimer').textContent = '00:00';
         badge.classList.remove('hidden');
         badge.classList.add('flex');
-        btn.textContent = 'Stop';
+        btn.textContent = t.stopBtn;
         btn.className = 'px-5 py-2.5 rounded-xl text-sm font-bold bg-gray-700 hover:bg-gray-600 text-white border border-red-500';
         recInterval = setInterval(() => {
           recSeconds++;
@@ -833,10 +1112,7 @@
 
     document.getElementById('inputStartTime').value = schedule.start;
     document.getElementById('inputEndTime').value = schedule.end;
-    renderClassState();
-    updateClock();
-    renderStudents();
-    renderPaymentLogs();
+    applyLanguage();
     if (window.location.hash === '#manage') revealManageTab();
   </script>
 </body>
