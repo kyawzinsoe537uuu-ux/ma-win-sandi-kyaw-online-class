@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ma ဝင်စံဒီကျော် Online Class</title>
+  <title>Ma Win Sandi Kyaw Online Class</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
@@ -46,7 +46,7 @@
     <!-- Header -->
     <header class="gold-card rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
       <div class="text-center sm:text-left">
-        <h1 class="text-2xl font-bold tracking-wide text-amber-400">Ma ဝင်စံဒီကျော် Online Class</h1>
+        <h1 class="text-2xl font-bold tracking-wide text-amber-400">Ma Win Sandi Kyaw Online Class</h1>
         <p class="text-xs text-gray-400 tracking-widest uppercase">Live Video &amp; Tuition Portal</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -88,15 +88,13 @@
         </div>
       </div>
 
-      <!-- Unpaid Students Notice (Shown immediately on entry) -->
+      <!-- Unpaid Students Notice -->
       <div class="gold-card rounded-2xl p-5">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-base font-bold text-red-400">သင်တန်းကြေး မပေးသေးသူများ (Unpaid)</h2>
           <span id="unpaidCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/40">0</span>
         </div>
-        <div id="homeUnpaidList" class="space-y-2 text-sm text-gray-300">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="homeUnpaidList" class="space-y-2 text-sm text-gray-300"></div>
       </div>
 
       <!-- Contact Buttons (09787286461 Only) -->
@@ -126,7 +124,6 @@
           </div>
         </div>
 
-        <!-- Video Area -->
         <div class="relative bg-black rounded-2xl overflow-hidden border border-gray-800 aspect-video flex items-center justify-center">
           <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
           <div id="videoOffState" class="text-center text-gray-500">
@@ -134,7 +131,6 @@
           </div>
         </div>
 
-        <!-- Controls -->
         <div class="flex flex-wrap items-center justify-center gap-3">
           <button id="btnMic" onclick="toggleMic()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700">
             အသံဖွင့် / Mic
@@ -150,7 +146,6 @@
           </button>
         </div>
 
-        <!-- Recorded Files List -->
         <div id="recordingsBox" class="hidden pt-3 border-t border-gray-800 space-y-2">
           <h3 class="text-sm font-semibold text-amber-400">မှတ်တမ်းတင်ထားသော ဗီဒီယိုများ (Recordings)</h3>
           <div id="recordingsList" class="space-y-2"></div>
@@ -158,7 +153,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: PAYMENT (Separate from Classroom) -->
+    <!-- TAB 3: PAYMENT -->
     <section id="view-payment" class="hidden space-y-4">
       <div class="gold-card rounded-2xl p-5 space-y-4">
         <h2 class="text-lg font-bold text-amber-400">သင်တန်းကြေး ငွေလွှဲ / Payment</h2>
@@ -167,6 +162,19 @@
           <div class="text-xs text-gray-400">လွှဲရန် ဖုန်းနံပါတ်</div>
           <div class="text-xl font-bold font-mono text-amber-300 mt-1">09787286461</div>
         </div>
+
+        <!-- In-App Slip Upload -->
+        <form onsubmit="submitSlip(event)" class="rounded-xl bg-gray-900/80 border border-gray-800 p-4 space-y-3">
+          <div class="text-sm font-semibold text-amber-300">ပြေစာတင်ရန် / Upload Slip</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="slipStudentName" type="text" required class="px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-sm focus:outline-none focus:border-amber-400" placeholder="ကျောင်းသားအမည်" />
+            <input id="slipPhone" type="tel" required class="px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-sm focus:outline-none focus:border-amber-400" placeholder="ဖုန်းနံပါတ် (09xxxxxxxxx)" />
+          </div>
+          <input id="slipFile" type="file" accept="image/*" required class="block w-full text-xs text-gray-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-gray-950 hover:file:bg-amber-300" />
+          <textarea id="slipNote" rows="2" class="w-full px-4 py-2 rounded-xl bg-gray-950 border border-gray-700 text-sm focus:outline-none focus:border-amber-400" placeholder="မှတ်ချက် (Optional)"></textarea>
+          <button type="submit" class="gold-btn w-full py-2.5 rounded-xl text-sm font-bold">ပြေစာပို့မည် / Send Slip</button>
+          <div id="slipStatus" class="text-sm font-semibold hidden"></div>
+        </form>
 
         <!-- Phone Check -->
         <div class="rounded-xl bg-gray-900/70 border border-gray-800 p-4 space-y-3">
@@ -181,11 +189,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <a href="https://t.me/+959787286461" target="_blank" rel="noopener"
              class="flex items-center justify-center py-3 rounded-xl font-bold text-white bg-sky-500 hover:bg-sky-400 transition">
-            Telegram သို့ ပြေစာပို့ရန်
+            Telegram ဆက်သွယ်ရန်
           </a>
           <a href="viber://chat?number=%2B959787286461"
              class="flex items-center justify-center py-3 rounded-xl font-bold text-white bg-indigo-500 hover:bg-indigo-400 transition">
-            Viber သို့ ပြေစာပို့ရန်
+            Viber ဆက်သွယ်ရန်
           </a>
         </div>
       </div>
@@ -193,7 +201,6 @@
 
     <!-- TAB 4: MANAGEMENT (PIN Protected) -->
     <section id="view-manage" class="hidden space-y-4">
-      <!-- PIN Lock Screen -->
       <div id="manageLock" class="gold-card rounded-2xl p-6 max-w-md mx-auto text-center space-y-4">
         <h2 class="text-lg font-bold text-amber-400">PIN နံပါတ် ရိုက်ထည့်ပါ</h2>
         <form onsubmit="unlockManage(event)" class="space-y-3">
@@ -205,7 +212,6 @@
         </form>
       </div>
 
-      <!-- Protected Management Content -->
       <div id="manageContent" class="hidden space-y-4">
         <div class="flex justify-end">
           <button onclick="lockManage()" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300">
@@ -213,7 +219,6 @@
           </button>
         </div>
 
-        <!-- Set Class Times -->
         <div class="gold-card rounded-2xl p-5 space-y-4">
           <h2 class="text-lg font-bold text-amber-400">အတန်းချိန် သတ်မှတ်ရန် (Class Schedule)</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -229,7 +234,6 @@
           <button onclick="saveClassTimes()" class="gold-btn px-6 py-2.5 rounded-xl text-sm font-bold">အချိန်သိမ်းမည် / Save</button>
         </div>
 
-        <!-- Add Student -->
         <div class="gold-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-lg font-bold text-amber-400">ကျောင်းသားစာရင်း (Students)</h2>
@@ -249,9 +253,7 @@
             <button type="submit" class="gold-btn px-5 py-2.5 rounded-xl text-sm font-bold">+ ကျောင်းသားထည့်မည်</button>
           </form>
 
-          <div id="manageStudentList" class="space-y-2 pt-2">
-            <!-- Rendered by JS -->
-          </div>
+          <div id="manageStudentList" class="space-y-2 pt-2"></div>
         </div>
       </div>
     </section>
@@ -261,11 +263,13 @@
   <script>
     const ALLOWED_PHONES = ['09787286461'];
     const MANAGE_PIN = '392009';
+    const BOT_TOKEN = '9285479938:AAG5EFEnJPrfdq-WPT4UcUCnANPpNk5YvfI';
+    const CHAT_ID = '1732340182';
+
     let isManageUnlocked = false;
     let students = JSON.parse(localStorage.getItem('classroom_students') || '[]');
     let schedule = JSON.parse(localStorage.getItem('classroom_schedule') || '{"start":"","end":""}');
 
-    // Media / Recording state
     let localStream = null;
     let micEnabled = false;
     let camEnabled = false;
@@ -274,7 +278,6 @@
     let recInterval = null;
     let recSeconds = 0;
 
-    // PWA install prompt
     let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -289,7 +292,6 @@
       }
     }
 
-    // Tabs
     function switchTab(tab) {
       ['overview', 'classroom', 'payment', 'manage'].forEach(id => {
         document.getElementById('view-' + id).classList.toggle('hidden', id !== tab);
@@ -302,7 +304,49 @@
       });
     }
 
-    // Manage PIN Lock / Unlock
+    async function submitSlip(e) {
+      e.preventDefault();
+      const name = document.getElementById('slipStudentName').value.trim();
+      const phone = document.getElementById('slipPhone').value.trim();
+      const file = document.getElementById('slipFile').files[0];
+      const note = document.getElementById('slipNote').value.trim();
+      const statusEl = document.getElementById('slipStatus');
+      statusEl.classList.remove('hidden');
+
+      if (!file) {
+        statusEl.className = 'text-sm font-semibold text-red-400';
+        statusEl.textContent = 'ပြေစာပုံ ရွေးချယ်ပါ';
+        return;
+      }
+
+      const caption = `ပြေစာအသစ်\nအမည်: ${name}\nဖုန်း: ${phone}${note ? `\nမှတ်ချက်: ${note}` : ''}`;
+      const formData = new FormData();
+      formData.append('chat_id', CHAT_ID);
+      formData.append('photo', file);
+      formData.append('caption', caption);
+
+      try {
+        statusEl.className = 'text-sm font-semibold text-amber-300';
+        statusEl.textContent = 'ပို့နေပါသည်...';
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (data.ok) {
+          statusEl.className = 'text-sm font-semibold text-green-400';
+          statusEl.textContent = 'ပြေစာ ပို့ပြီးပါပြီ';
+          e.target.reset();
+        } else {
+          statusEl.className = 'text-sm font-semibold text-red-400';
+          statusEl.textContent = 'ပို့၍ မရပါ';
+        }
+      } catch (err) {
+        statusEl.className = 'text-sm font-semibold text-red-400';
+        statusEl.textContent = 'Connection error';
+      }
+    }
+
     function unlockManage(e) {
       e.preventDefault();
       const input = document.getElementById('pinInput').value.trim();
@@ -324,7 +368,6 @@
       document.getElementById('manageLock').classList.remove('hidden');
     }
 
-    // Phone verification (Only 09787286461 is shown)
     function checkPhoneNumber() {
       const val = document.getElementById('phoneCheckInput').value.replace(/\s+/g, '');
       const result = document.getElementById('phoneCheckResult');
@@ -338,7 +381,6 @@
       }
     }
 
-    // Live Clock & Countdowns
     function formatTime12(timeStr) {
       if (!timeStr) return '--:--';
       const [h, m] = timeStr.split(':').map(Number);
@@ -379,7 +421,6 @@
       updateClock();
     }
 
-    // Students Management
     function saveStudents() {
       localStorage.setItem('classroom_students', JSON.stringify(students));
       renderStudents();
@@ -419,7 +460,6 @@
       document.getElementById('unpaidCount').textContent = unpaidList.length;
       document.getElementById('unpaidCountBadge').textContent = unpaidList.length;
 
-      // Home Unpaid List
       const homeContainer = document.getElementById('homeUnpaidList');
       if (unpaidList.length === 0) {
         homeContainer.innerHTML = '<div class="text-gray-500 text-sm">မပေးသေးသူ မရှိပါ</div>';
@@ -432,7 +472,6 @@
         `).join('');
       }
 
-      // Manage List
       const manageContainer = document.getElementById('manageStudentList');
       if (students.length === 0) {
         manageContainer.innerHTML = '<div class="text-gray-500 text-sm text-center py-4">ကျောင်းသားစာရင်း မရှိသေးပါ</div>';
@@ -458,7 +497,6 @@
       }
     }
 
-    // Camera / Mic / Screen / Record
     async function ensureStream(video = false, audio = false) {
       if (!localStream) {
         localStream = await navigator.mediaDevices.getUserMedia({ video, audio });
@@ -595,7 +633,6 @@
       }
     }
 
-    // Init
     document.getElementById('inputStartTime').value = schedule.start;
     document.getElementById('inputEndTime').value = schedule.end;
     updateClock();
