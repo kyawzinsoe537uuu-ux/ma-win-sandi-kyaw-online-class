@@ -43,17 +43,17 @@
 
   <div class="max-w-5xl mx-auto px-4 pt-5 space-y-4">
 
-    <!-- Header -->
+    <!-- Header (Triple-click title or add #manage to URL to open management PIN) -->
     <header class="gold-card rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div class="text-center sm:text-left">
-        <h1 class="text-2xl font-bold tracking-wide text-amber-400">Ma Win Sandi Kyaw Online Class</h1>
+      <div class="text-center sm:text-left select-none" onclick="handleTitleClick()">
+        <h1 class="text-2xl font-bold tracking-wide text-amber-400 cursor-pointer">Ma Win Sandi Kyaw Online Class</h1>
         <p class="text-xs text-gray-400 tracking-widest uppercase">Live Video &amp; Tuition Portal</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button id="tab-overview" onclick="switchTab('overview')" class="px-4 py-2 rounded-xl text-sm font-semibold gold-btn">ပင်မ / Home</button>
         <button id="tab-classroom" onclick="switchTab('classroom')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-800 text-gray-200 hover:bg-gray-700 border border-gray-700">စာသင်ခန်း / Room</button>
         <button id="tab-payment" onclick="switchTab('payment')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-800 text-gray-200 hover:bg-gray-700 border border-gray-700">ငွေလွှဲ / Payment</button>
-        <button id="tab-manage" onclick="switchTab('manage')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-800 text-gray-200 hover:bg-gray-700 border border-gray-700">စီမံခန့်ခွဲမှု / Manage</button>
+        <button id="tab-manage" onclick="switchTab('manage')" class="hidden px-4 py-2 rounded-xl text-sm font-semibold bg-gray-800 text-amber-300 hover:bg-gray-700 border border-amber-500/40">စီမံခန့်ခွဲမှု</button>
       </div>
     </header>
 
@@ -111,7 +111,7 @@
     <section id="view-classroom" class="hidden space-y-4">
       <div id="classClosedNotice" class="gold-card rounded-2xl p-6 text-center space-y-3">
         <p class="text-base font-bold text-amber-400">အတန်းမစရသေးပါ (Class Not Started)</p>
-        <p class="text-xs text-gray-400">စီမံခန့်ခွဲမှုထဲမှ အတန်းစမည် ခလုတ်ကို နှိပ်ပြီးမှ အတန်းစတင်နိုင်ပါမည်။</p>
+        <p class="text-xs text-gray-400">အတန်းစတင်ပြီးမှသာ စာသင်ခန်းထဲ ဝင်ရောက်နိုင်ပါမည်။</p>
       </div>
 
       <div id="classOpenPanel" class="hidden gold-card rounded-2xl p-5 space-y-4">
@@ -214,7 +214,7 @@
 
       <div id="manageContent" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 gold-card rounded-2xl px-5 py-3.5">
-          <div class="text-sm font-semibold text-amber-300">အတန်း ထိန်းချုပ်မှု</div>
+          <div class="text-sm font-semibold text-amber-300">စီမံခန့်ခွဲမှု</div>
           <div class="flex items-center gap-2">
             <button id="btnStartClass" onclick="setClassStarted(true)" class="px-4 py-2 rounded-xl text-xs font-bold bg-green-600 hover:bg-green-500 text-white">
               အတန်းစမည် (Start Class)
@@ -276,6 +276,8 @@
     const CHAT_ID = '1732340182';
 
     let isManageUnlocked = false;
+    let titleClicks = 0;
+    let clickTimer = null;
     let classStarted = JSON.parse(localStorage.getItem('classroom_started') || 'false');
     let students = JSON.parse(localStorage.getItem('classroom_students') || '[]');
     let schedule = JSON.parse(localStorage.getItem('classroom_schedule') || '{"start":"","end":""}');
@@ -301,6 +303,26 @@
         alert('Browser Menu မှ "Add to Home Screen" ကို နှိပ်၍ ထည့်နိုင်ပါသည်။');
       }
     }
+
+    function revealManageTab() {
+      document.getElementById('tab-manage').classList.remove('hidden');
+      switchTab('manage');
+    }
+
+    function handleTitleClick() {
+      titleClicks++;
+      clearTimeout(clickTimer);
+      if (titleClicks >= 3) {
+        titleClicks = 0;
+        revealManageTab();
+      } else {
+        clickTimer = setTimeout(() => { titleClicks = 0; }, 800);
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#manage') revealManageTab();
+    });
 
     function renderClassState() {
       const dot = document.getElementById('liveDot');
@@ -334,7 +356,9 @@
         if (id === tab) {
           btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold gold-btn';
         } else {
-          btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-gray-800 text-gray-200 hover:bg-gray-700 border border-gray-700';
+          btn.className = id === 'manage'
+            ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-gray-800 text-amber-300 hover:bg-gray-700 border border-amber-500/40'
+            : 'px-4 py-2 rounded-xl text-sm font-semibold bg-gray-800 text-gray-200 hover:bg-gray-700 border border-gray-700';
         }
       });
     }
@@ -374,7 +398,7 @@
           e.target.reset();
         } else {
           statusEl.className = 'text-sm font-semibold text-red-400';
-          statusEl.textContent = 'ပို့၍ မရပါ';
+          statusEl.textContent = data.description || 'ပို့၍ မရပါ';
         }
       } catch (err) {
         statusEl.className = 'text-sm font-semibold text-red-400';
@@ -401,6 +425,8 @@
       isManageUnlocked = false;
       document.getElementById('manageContent').classList.add('hidden');
       document.getElementById('manageLock').classList.remove('hidden');
+      document.getElementById('tab-manage').classList.add('hidden');
+      switchTab('overview');
     }
 
     function checkPhoneNumber() {
@@ -675,6 +701,7 @@
     renderClassState();
     updateClock();
     renderStudents();
+    if (window.location.hash === '#manage') revealManageTab();
   </script>
 </body>
 </html>
