@@ -37,6 +37,10 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.25; }
     }
+    .privacy-blur {
+      filter: blur(22px) brightness(0.45);
+      transform: scale(1.08);
+    }
   </style>
 </head>
 <body class="min-h-screen pb-10">
@@ -115,14 +119,20 @@
             <h2 class="text-lg font-bold text-amber-400">စာသင်ခန်း / Classroom</h2>
             <p class="text-xs text-gray-400">ကျောင်းသားဦးရေ / Total Students: <span id="roomStudentCount" class="text-white font-semibold">0</span></p>
           </div>
-          <div id="recBadge" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/20 border border-red-500/50 text-red-400 text-xs font-bold">
-            <span class="w-2 h-2 rounded-full bg-red-500 rec-dot"></span>
-            REC <span id="recTimer" class="font-mono">00:00</span>
+          <div class="flex items-center gap-2">
+            <span id="mediaStatusNote" class="text-xs text-amber-300"></span>
+            <div id="recBadge" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/20 border border-red-500/50 text-red-400 text-xs font-bold">
+              <span class="w-2 h-2 rounded-full bg-red-500 rec-dot"></span>
+              REC <span id="recTimer" class="font-mono">00:00</span>
+            </div>
+            <button onclick="leaveClassroom()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-red-600/25 hover:bg-red-600/40 text-red-300 border border-red-500/40">
+              အတန်းထွက်ရန် / Leave
+            </button>
           </div>
         </div>
 
         <div class="relative bg-black rounded-2xl overflow-hidden border border-gray-800 aspect-video flex items-center justify-center">
-          <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+          <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover hidden privacy-blur"></video>
           <div id="videoOffState" class="text-center text-gray-500">
             <p class="text-sm font-medium">Camera ပိတ်ထားပါသည်</p>
           </div>
@@ -135,11 +145,17 @@
           <button id="btnCam" onclick="toggleCam()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700">
             Video ဖွင့် / Camera
           </button>
+          <button id="btnBlur" onclick="toggleFaceBlur()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40">
+            မျက်နှာကွယ်ထားသည် (ON)
+          </button>
           <button id="btnScreen" onclick="toggleScreen()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700">
             Screen Share
           </button>
           <button id="btnRecord" onclick="toggleRecord()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white">
             Record ဖမ်းရန်
+          </button>
+          <button onclick="leaveClassroom()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-700 hover:bg-red-600 text-white">
+            အတန်းထွက်ရန်
           </button>
         </div>
 
@@ -273,6 +289,7 @@
     let isManageUnlocked = false;
     let titleClicks = 0;
     let clickTimer = null;
+    let faceBlurEnabled = true;
     let classStarted = JSON.parse(localStorage.getItem('classroom_started') || 'true');
     let students = JSON.parse(localStorage.getItem('classroom_students') || '[]');
     let schedule = JSON.parse(localStorage.getItem('classroom_schedule') || '{"start":"","end":""}');
@@ -297,6 +314,45 @@
       } else {
         alert('Browser Menu မှ "Add to Home Screen" ကို နှိပ်၍ ထည့်နိုင်ပါသည်။');
       }
+    }
+
+    function leaveClassroom() {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        clearInterval(recInterval);
+        const badge = document.getElementById('recBadge');
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+        const btn = document.getElementById('btnRecord');
+        btn.textContent = 'Record ဖမ်းရန်';
+        btn.className = 'px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white';
+      }
+      if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
+        localStream = null;
+      }
+      const vidEl = document.getElementById('localVideo');
+      vidEl.srcObject = null;
+      vidEl.classList.add('hidden');
+      document.getElementById('videoOffState').classList.remove('hidden');
+      micEnabled = false;
+      camEnabled = false;
+      document.getElementById('btnMic').className = 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700';
+      document.getElementById('btnCam').className = 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700';
+      setMediaNote('');
+      switchTab('overview');
+    }
+
+    function toggleFaceBlur() {
+      faceBlurEnabled = !faceBlurEnabled;
+      const vidEl = document.getElementById('localVideo');
+      const btn = document.getElementById('btnBlur');
+      vidEl.classList.toggle('privacy-blur', faceBlurEnabled);
+      btn.textContent = faceBlurEnabled ? 'မျက်နှာကွယ်ထားသည် (ON)' : 'မျက်နှာပြသသည် (OFF)';
+    }
+
+    function setMediaNote(msg) {
+      document.getElementById('mediaStatusNote').textContent = msg || '';
     }
 
     function revealManageTab() {
@@ -551,8 +607,8 @@
 
     function mediaErrorText(err) {
       if (!err) return 'မရရှိပါ';
-      if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') return 'စက်ထဲတွင် Mic / Camera ကိရိယာ မတွေ့ပါ';
-      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') return 'Browser တွင် Permission ပိတ်ထားပါသည်';
+      if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') return 'စက်ထဲတွင် ကိရိယာ မတွေ့ပါ';
+      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') return 'Permission ပိတ်ထားပါသည်';
       return err.message || 'မရရှိပါ';
     }
 
@@ -573,11 +629,12 @@
             audioTracks.forEach(t => t.enabled = micEnabled);
           }
         }
+        setMediaNote(micEnabled ? 'Mic ဖွင့်ထားသည်' : 'Mic ပိတ်ထားသည်');
         document.getElementById('btnMic').className = micEnabled
           ? 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-green-600 hover:bg-green-500 text-white'
           : 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700';
       } catch (err) {
-        alert('Mic: ' + mediaErrorText(err));
+        setMediaNote('Mic: ' + mediaErrorText(err));
       }
     }
 
@@ -603,11 +660,12 @@
         }
         vidEl.classList.toggle('hidden', !camEnabled);
         offState.classList.toggle('hidden', camEnabled);
+        setMediaNote(camEnabled ? 'Camera ဖွင့်ထားသည်' : 'Camera ပိတ်ထားသည်');
         document.getElementById('btnCam').className = camEnabled
           ? 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-green-600 hover:bg-green-500 text-white'
           : 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-gray-800 hover:bg-gray-700 border border-gray-700';
       } catch (err) {
-        alert('Camera: ' + mediaErrorText(err));
+        setMediaNote('Camera: ' + mediaErrorText(err));
       }
     }
 
@@ -620,13 +678,15 @@
         document.getElementById('videoOffState').classList.add('hidden');
         localStream = screenStream;
         camEnabled = true;
+        setMediaNote('Screen Share ဖွင့်ထားသည်');
         screenStream.getVideoTracks()[0].onended = () => {
           vidEl.classList.add('hidden');
           document.getElementById('videoOffState').classList.remove('hidden');
           camEnabled = false;
+          setMediaNote('');
         };
       } catch (err) {
-        alert('Screen Share: ' + mediaErrorText(err));
+        setMediaNote('Screen Share: ' + mediaErrorText(err));
       }
     }
 
@@ -683,7 +743,7 @@
           document.getElementById('recTimer').textContent = `${m}:${s}`;
         }, 1000);
       } catch (err) {
-        alert('Record: ' + mediaErrorText(err));
+        setMediaNote('Record: ' + mediaErrorText(err));
       }
     }
 
