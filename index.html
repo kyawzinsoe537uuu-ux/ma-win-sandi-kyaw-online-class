@@ -66,8 +66,8 @@
     <!-- Live Status Bar -->
     <div class="gold-card rounded-2xl px-5 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <span id="liveDot" class="w-2.5 h-2.5 rounded-full bg-gray-500"></span>
-        <span id="liveText" class="text-sm font-semibold text-gray-300">OFFLINE • အတန်းမစရသေးပါ</span>
+        <span id="liveDot" class="w-2.5 h-2.5 rounded-full bg-green-400 pulse-dot"></span>
+        <span id="liveText" class="text-sm font-semibold text-white">LIVE • အတန်းဖွင့်ထားသည်</span>
       </div>
       <div id="liveClock" class="text-sm sm:text-base font-bold font-mono text-amber-300">--:--:--</div>
     </div>
@@ -107,14 +107,9 @@
       </div>
     </section>
 
-    <!-- TAB 2: CLASSROOM -->
+    <!-- TAB 2: CLASSROOM (Always Open for Students) -->
     <section id="view-classroom" class="hidden space-y-4">
-      <div id="classClosedNotice" class="gold-card rounded-2xl p-6 text-center space-y-3">
-        <p class="text-base font-bold text-amber-400">အတန်းမစရသေးပါ (Class Not Started)</p>
-        <p class="text-xs text-gray-400">အတန်းစတင်ပြီးမှသာ စာသင်ခန်းထဲ ဝင်ရောက်နိုင်ပါမည်။</p>
-      </div>
-
-      <div id="classOpenPanel" class="hidden gold-card rounded-2xl p-5 space-y-4">
+      <div id="classOpenPanel" class="gold-card rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-bold text-amber-400">စာသင်ခန်း / Classroom</h2>
@@ -278,7 +273,7 @@
     let isManageUnlocked = false;
     let titleClicks = 0;
     let clickTimer = null;
-    let classStarted = JSON.parse(localStorage.getItem('classroom_started') || 'false');
+    let classStarted = JSON.parse(localStorage.getItem('classroom_started') || 'true');
     let students = JSON.parse(localStorage.getItem('classroom_students') || '[]');
     let schedule = JSON.parse(localStorage.getItem('classroom_schedule') || '{"start":"","end":""}');
 
@@ -331,14 +326,10 @@
         dot.className = 'w-2.5 h-2.5 rounded-full bg-green-400 pulse-dot';
         txt.className = 'text-sm font-semibold text-white';
         txt.textContent = 'LIVE • အတန်းဖွင့်ထားသည်';
-        document.getElementById('classClosedNotice').classList.add('hidden');
-        document.getElementById('classOpenPanel').classList.remove('hidden');
       } else {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-gray-500';
         txt.className = 'text-sm font-semibold text-gray-300';
-        txt.textContent = 'OFFLINE • အတန်းမစရသေးပါ';
-        document.getElementById('classClosedNotice').classList.remove('hidden');
-        document.getElementById('classOpenPanel').classList.add('hidden');
+        txt.textContent = 'OFFLINE • အတန်းပိတ်ထားသည်';
       }
     }
 
